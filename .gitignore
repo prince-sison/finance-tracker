@@ -481,5 +481,5 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# Local run state (tools/finance.ps1)
+# Local run state (tools/finance.sh)
 tools/.run/

@@ -483,3 +483,7 @@ $RECYCLE.BIN/
 
 # Local run state (tools/finance.sh)
 tools/.run/
+
+# Postman environment files
+*.postman_environment.json
+*.postman_collection.json

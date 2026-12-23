@@ -7,32 +7,49 @@ namespace Finance.Tests.Features.Transactions.Create;
 
 public class CreateTransactionValidatorTests
 {
-    [Theory]
-    [InlineData(0.01)]
-    [InlineData(10.50)]
-    public void Valid_amount_has_no_error(decimal amount)
+    [Fact]
+    public void Valid_command_has_no_errors()
     {
         var command = new CreateTransactionCommand(new CreateTransactionDto
         {
-            Amount = amount,
+            Amount = 10.50m,
             Type = TransactionType.Expense,
             Date = new DateOnly(2026, 1, 15),
-            CategoryId = Guid.NewGuid()
+            CategoryId = Guid.NewGuid(),
+            Note = new string('a', 100)
         });
 
         new CreateTransactionValidator().TestValidate(command)
-            .ShouldNotHaveValidationErrorFor("amount");
+            .ShouldNotHaveAnyValidationErrors();
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-1)]
-    [InlineData(10.005)]
-    public void Invalid_amount_has_error(decimal amount)
+    [Fact]
+    public void Invalid_fields_have_errors()
     {
         var command = new CreateTransactionCommand(new CreateTransactionDto
         {
-            Amount = amount,
+            Amount = 0,
+            Type = (TransactionType)999,
+            Date = default,
+            CategoryId = Guid.Empty,
+            Note = new string('a', 101)
+        });
+
+        var result = new CreateTransactionValidator().TestValidate(command);
+
+        result.ShouldHaveValidationErrorFor("amount");
+        result.ShouldHaveValidationErrorFor("type");
+        result.ShouldHaveValidationErrorFor("date");
+        result.ShouldHaveValidationErrorFor("categoryId");
+        result.ShouldHaveValidationErrorFor("note");
+    }
+
+    [Fact]
+    public void Amount_with_more_than_two_decimals_has_error()
+    {
+        var command = new CreateTransactionCommand(new CreateTransactionDto
+        {
+            Amount = 10.005m,
             Type = TransactionType.Expense,
             Date = new DateOnly(2026, 1, 15),
             CategoryId = Guid.NewGuid()

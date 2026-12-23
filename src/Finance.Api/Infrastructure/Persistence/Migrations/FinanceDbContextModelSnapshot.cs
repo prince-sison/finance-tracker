@@ -52,6 +52,62 @@ namespace Finance.Api.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("8f1c2a4e-1b6d-4f3a-9c21-5a7e0d2b1001"),
+                            Color = "#22C55E",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Salary",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = new Guid("8f1c2a4e-1b6d-4f3a-9c21-5a7e0d2b1002"),
+                            Color = "#64748B",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Other",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = new Guid("8f1c2a4e-1b6d-4f3a-9c21-5a7e0d2b1003"),
+                            Color = "#F97316",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Food",
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("8f1c2a4e-1b6d-4f3a-9c21-5a7e0d2b1004"),
+                            Color = "#3B82F6",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Transportation",
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("8f1c2a4e-1b6d-4f3a-9c21-5a7e0d2b1005"),
+                            Color = "#EF4444",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Bills",
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("8f1c2a4e-1b6d-4f3a-9c21-5a7e0d2b1006"),
+                            Color = "#64748B",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Other",
+                            Type = 1
+                        });
                 });
 
             modelBuilder.Entity("Finance.Api.Features.Transactions.Entity.Transaction", b =>

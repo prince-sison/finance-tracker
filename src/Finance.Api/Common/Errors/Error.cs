@@ -21,4 +21,7 @@ public sealed record Error(string Code, string Message, ErrorType Type)
     public static Error Conflict(string code, string message) => new(code, message, ErrorType.Conflict);
     public static Error Unauthorized(string code, string message) => new(code, message, ErrorType.Unauthorized);
     public static Error Unknown(string code, string message) => new(code, message, ErrorType.Unknown);
+
+    public IDictionary<string, string[]>? Details { get; init; }
+    public static Error Validation(IDictionary<string, string[]> details) => new("Validation.Failed", "One or more validation errors occurred", ErrorType.Validation) { Details = details };
 }

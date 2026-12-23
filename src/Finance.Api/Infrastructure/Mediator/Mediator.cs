@@ -1,3 +1,4 @@
+using System.Reflection;
 using Finance.Api.Common.Results;
 
 namespace Finance.Api.Infrastructure.Mediator;
@@ -8,15 +9,28 @@ public sealed class Mediator(IServiceProvider serviceProvider) : IMediator
 
     public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
     {
-        var handlerType = typeof(IRequestHandler<,>).MakeGenericType(request.GetType(), typeof(TResponse));
-        var handler = _serviceProvider.GetRequiredService(handlerType);
+        var method = typeof(Mediator)
+            .GetMethod(nameof(SendCore), BindingFlags.NonPublic | BindingFlags.Instance)!
+            .MakeGenericMethod(request.GetType(), typeof(TResponse));
 
-        var method = handlerType.GetMethod(nameof(IRequestHandler<IRequest<TResponse>, TResponse>.Handle))
-            ?? throw new InvalidOperationException($"Handler method not found for {request.GetType().Name}");
+        return (Task<TResponse>)method.Invoke(this, [request, cancellationToken])!;
+    }
 
-        var result = method.Invoke(handler, [request, cancellationToken])
-            ?? throw new InvalidOperationException($"Handler returned null for {request.GetType().Name}");
+    private Task<TResponse> SendCore<TRequest, TResponse>(TRequest request, CancellationToken cancellationToken)
+        where TRequest : IRequest<TResponse>
+    {
+        var handler = _serviceProvider.GetRequiredService<IRequestHandler<TRequest, TResponse>>();
+        var behaviors = _serviceProvider.GetServices<IPipelineBehavior<TRequest, TResponse>>();
 
-        return (Task<TResponse>)result;
+        Func<Task<TResponse>> next = () => handler.Handle(request, cancellationToken);
+
+        // Reverse para ang unang naka-register ang unang tatakbo
+        foreach (var behavior in behaviors.Reverse())
+        {
+            var inner = next;
+            next = () => behavior.Handle(request, inner, cancellationToken);
+        }
+
+        return next();
     }
 }

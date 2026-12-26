@@ -1,16 +1,18 @@
 using Finance.Api.Infrastructure.Persistence;
 using Finance.Api.Infrastructure.Mediator;
-using Microsoft.EntityFrameworkCore;
-using System.Reflection;
+using FluentValidation;
+using Finance.Api.Infrastructure.Validation;
+using Finance.Api.Infrastructure.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
+var assembly = typeof(Program).Assembly;
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-
-builder.Services.AddDbContext<FinanceDbContext>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
-builder.Services.AddCustomMediator(typeof(Program).Assembly);
+builder.Services.AddDatabase(builder.Configuration);
+builder.Services.AddCustomMediator(assembly);
+builder.Services.AddValidatorsFromAssembly(assembly);
+builder.Services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+builder.Services.AddEndpoints(assembly);
 
 var app = builder.Build();
 
@@ -21,5 +23,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.MapEndpoints();
 
 app.Run();

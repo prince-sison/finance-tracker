@@ -10,4 +10,4 @@ public sealed record TransactionDto(
     string? Note,
     Guid CategoryId,
     string CategoryName,
-    string? CategoryColor);
+    string CategoryColor);

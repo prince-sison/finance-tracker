@@ -29,6 +29,7 @@ namespace Finance.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("Color")
+                        .IsRequired()
                         .HasMaxLength(7)
                         .HasColumnType("character varying(7)");
 

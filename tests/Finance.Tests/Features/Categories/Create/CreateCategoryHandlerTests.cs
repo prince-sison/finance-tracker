@@ -30,13 +30,15 @@ public class CreateCategoryHandlerTests : SqliteTestBase
         Assert.NotEqual(default, saved.CreatedAt);
     }
 
-    [Fact]
-    public async Task Existing_active_category_returns_conflict()
+    [Theory]
+    [InlineData("Food")]
+    [InlineData("  Food  ")]
+    public async Task Existing_active_category_returns_conflict(string name)
     {
         var existing = SeededCategory("Food", TransactionType.Expense);
 
         using var db = CreateContext();
-        var result = await new CreateCategoryHandler(db).Handle(Command("Food"), CancellationToken.None);
+        var result = await new CreateCategoryHandler(db).Handle(Command(name), CancellationToken.None);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Conflict, result.Error.Type);
@@ -60,14 +62,16 @@ public class CreateCategoryHandlerTests : SqliteTestBase
         Assert.Equal(2, await assertDb.Categories.CountAsync(c => c.Name == "Food"));
     }
 
-    [Fact]
-    public async Task Inactive_category_is_reactivated_with_new_color()
+    [Theory]
+    [InlineData("Food")]
+    [InlineData("  Food  ")]
+    public async Task Inactive_category_is_reactivated_with_new_color(string name)
     {
         var existing = SeededCategory("Food", TransactionType.Expense);
         await DeactivateCategoryAsync(existing.Id);
 
         using var db = CreateContext();
-        var result = await new CreateCategoryHandler(db).Handle(Command("Food"), CancellationToken.None);
+        var result = await new CreateCategoryHandler(db).Handle(Command(name), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(existing.Id, result.Value.Id);

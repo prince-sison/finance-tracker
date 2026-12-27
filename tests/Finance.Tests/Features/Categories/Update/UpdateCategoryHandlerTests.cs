@@ -42,13 +42,15 @@ public class UpdateCategoryHandlerTests : SqliteTestBase
         Assert.Equal("Category.NotFound", result.Error.Code);
     }
 
-    [Fact]
-    public async Task Name_used_by_another_category_of_same_type_returns_conflict()
+    [Theory]
+    [InlineData("Bills")]
+    [InlineData("  Bills  ")]
+    public async Task Name_used_by_another_category_of_same_type_returns_conflict(string name)
     {
         var category = SeededCategory("Food", TransactionType.Expense);
 
         using var db = CreateContext();
-        var result = await new UpdateCategoryHandler(db).Handle(Command(category.Id, "Bills"));
+        var result = await new UpdateCategoryHandler(db).Handle(Command(category.Id, name));
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Conflict, result.Error.Type);

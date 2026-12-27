@@ -19,12 +19,14 @@ public sealed class UpdateCategoryHandler(FinanceDbContext financeDbContext) : I
         if (category is null)
             return Result.Failure<Guid>(Error.NotFound("Category.NotFound", "Category was not found."));
 
-        var exists = await _financeDbContext.Categories.AnyAsync(c => c.Id != category.Id && c.Name == dto.Name && c.Type == category.Type, cancellationToken);
+        var name = dto.Name.Trim();
+
+        var exists = await _financeDbContext.Categories.AnyAsync(c => c.Id != category.Id && c.Name == name && c.Type == category.Type, cancellationToken);
 
         if (exists)
             return Result.Failure<Guid>(Error.Conflict("Category.AlreadyExists", "Category already exists."));
 
-        category.Name = dto.Name.Trim();
+        category.Name = name;
         category.Color = dto.Color;
         category.IsActive = dto.IsActive;
 

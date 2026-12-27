@@ -16,7 +16,9 @@ public sealed class CreateCategoryHandler(FinanceDbContext financeDbContext) : I
     {
         var dto = request.Dto;
 
-        var category = await _financeDbContext.Categories.FirstOrDefaultAsync(c => c.Name == dto.Name && c.Type == dto.Type, cancellationToken);
+        var name = dto.Name.Trim();
+
+        var category = await _financeDbContext.Categories.FirstOrDefaultAsync(c => c.Name == name && c.Type == dto.Type, cancellationToken);
 
         if (category is { IsActive: true })
             return Result.Failure<CategoryDto>(Error.Conflict("Category.AlreadyExists", "Category already exists."));
@@ -26,7 +28,7 @@ public sealed class CreateCategoryHandler(FinanceDbContext financeDbContext) : I
             category = new Category
             {
                 Id = Guid.NewGuid(),
-                Name = dto.Name.Trim(),
+                Name = name,
                 Type = dto.Type,
                 Color = dto.Color,
                 IsActive = true,

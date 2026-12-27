@@ -62,6 +62,7 @@ Goal: Build a simple, secure, maintainable, and testable MVP.
 4. Do not rewrite unrelated code or introduce unnecessary dependencies.
 5. Never claim tests passed without executing them.
 6. Summarize changes and remaining issues.
+7. Be concise: skip filler, don't repeat unchanged code, and show only diffs or relevant snippets.
 
 ## Core Principle
 

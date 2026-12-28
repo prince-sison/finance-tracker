@@ -21,16 +21,16 @@ The project currently consists of a backend API. The frontend has not been start
 - [x] PostgreSQL with EF Core migrations
 - [x] Seeded default income and expense categories
 - [x] Transactions API: create, get all, get by ID, update, delete
+- [x] Categories API: create, get all, get by ID, update, deactivate
+- [x] Unit tests for handlers and validators
 - [x] Local dev script (`tools/finance.sh`)
 
 ### In Progress
 
-- [ ] Unit tests (create/update validators and delete handler are covered)
+- [ ] Budgets API (create and get by month are done; get by ID, update, and delete are not)
 
 ### Not Started
 
-- [ ] Category management endpoints
-- [ ] Budgets
 - [ ] Frontend
 
 ## Requirements
@@ -101,6 +101,15 @@ After the first setup, `./tools/finance.sh start` starts both the database and t
 | `GET` | `/api/transactions/{id}` | Get a transaction |
 | `PUT` | `/api/transactions/{id}` | Update a transaction |
 | `DELETE` | `/api/transactions/{id}` | Delete a transaction |
+| `POST` | `/api/categories` | Create a category |
+| `GET` | `/api/categories?type={type}&includeInactive={bool}` | List categories; both filters are optional |
+| `GET` | `/api/categories/{id}` | Get a category |
+| `PUT` | `/api/categories/{id}` | Update a category |
+| `DELETE` | `/api/categories/{id}` | Deactivate a category |
+| `POST` | `/api/budgets` | Create a monthly budget for an expense category |
+| `GET` | `/api/budgets?month={yyyy-MM-dd}` | List the budgets of a month |
+
+Each expense category can have one budget per month. When creating a budget, `month` must be the first day of the month. When listing budgets, any date within the month works.
 
 In development, the OpenAPI document is available at `http://localhost:5116/openapi/v1.json`.
 
@@ -110,4 +119,14 @@ Example request, using the seeded **Food** category (`type`: `0` = income, `1` =
 curl -i -X POST http://localhost:5116/api/transactions \
   -H "Content-Type: application/json" \
   -d '{"amount":150.00,"type":1,"date":"2026-01-15","categoryId":"8f1c2a4e-1b6d-4f3a-9c21-5a7e0d2b1003","note":"Lunch"}'
+```
+
+Set a budget for the same category, then list that month's budgets:
+
+```bash
+curl -i -X POST http://localhost:5116/api/budgets \
+  -H "Content-Type: application/json" \
+  -d '{"amount":5000.00,"month":"2026-01-01","categoryId":"8f1c2a4e-1b6d-4f3a-9c21-5a7e0d2b1003"}'
+
+curl -i "http://localhost:5116/api/budgets?month=2026-01-01"
 ```

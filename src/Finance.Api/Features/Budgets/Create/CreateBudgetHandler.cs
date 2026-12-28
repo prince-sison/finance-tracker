@@ -5,6 +5,7 @@ using Finance.Api.Infrastructure.Persistence;
 using Finance.Api.Features.Budgets.Entity;
 using Microsoft.EntityFrameworkCore;
 using Finance.Api.Features.Transactions.Enums;
+using Npgsql;
 
 namespace Finance.Api.Features.Budgets.Create;
 
@@ -26,7 +27,7 @@ public sealed class CreateBudgetHandler(FinanceDbContext db) : IRequestHandler<C
             .AnyAsync(b => b.CategoryId == request.Dto.CategoryId && b.Month == request.Dto.Month, cancellationToken);
 
         if (budgetExists)
-            return Result.Failure<Guid>(Error.Conflict("Budget.AlreadyExists", "A budget for this category and month already exists."));
+            return AlreadyExists();
 
         var now = DateTime.UtcNow;
 
@@ -40,8 +41,24 @@ public sealed class CreateBudgetHandler(FinanceDbContext db) : IRequestHandler<C
         };
 
         _db.Budgets.Add(budget);
-        await _db.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+        // A concurrent create can pass the check above and lose on the unique index.
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "IX_Budgets_CategoryId_Month"
+        })
+        {
+            return AlreadyExists();
+        }
 
         return Result.Success(budget.Id);
     }
+
+    private static Result<Guid> AlreadyExists() =>
+        Result.Failure<Guid>(Error.Conflict("Budget.AlreadyExists", "A budget for this category and month already exists."));
 }

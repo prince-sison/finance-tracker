@@ -3,6 +3,8 @@ using Finance.Api.Features.Budgets.Create;
 using Finance.Api.Features.Budgets.DTOs;
 using Finance.Api.Features.Transactions.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Npgsql;
 
 namespace Finance.Tests.Features.Budgets.Create;
 
@@ -100,6 +102,45 @@ public class CreateBudgetHandlerTests : SqliteTestBase
 
         using var assertDb = CreateContext();
         Assert.Equal(1, await assertDb.Budgets.CountAsync());
+    }
+
+    [Fact]
+    public async Task Concurrent_duplicate_on_save_returns_conflict()
+    {
+        var category = SeededCategory("Food", TransactionType.Expense);
+
+        using var db = CreateContext(new UniqueViolationInterceptor("IX_Budgets_CategoryId_Month"));
+        var result = await new CreateBudgetHandler(db).Handle(Command(category.Id));
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ErrorType.Conflict, result.Error.Type);
+        Assert.Equal("Budget.AlreadyExists", result.Error.Code);
+    }
+
+    [Fact]
+    public async Task Other_unique_violation_on_save_is_not_swallowed()
+    {
+        var category = SeededCategory("Food", TransactionType.Expense);
+
+        using var db = CreateContext(new UniqueViolationInterceptor("PK_Budgets"));
+
+        await Assert.ThrowsAsync<DbUpdateException>(
+            () => new CreateBudgetHandler(db).Handle(Command(category.Id)));
+    }
+
+    // SQLite cannot raise a PostgresException, so the failed insert is simulated.
+    private sealed class UniqueViolationInterceptor(string constraintName) : SaveChangesInterceptor
+    {
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData,
+            InterceptionResult<int> result,
+            CancellationToken cancellationToken = default) =>
+            throw new DbUpdateException("Insert failed.", new PostgresException(
+                "duplicate key value violates unique constraint",
+                "ERROR",
+                "ERROR",
+                PostgresErrorCodes.UniqueViolation,
+                constraintName: constraintName));
     }
 
     [Fact]

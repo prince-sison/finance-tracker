@@ -12,7 +12,10 @@ public sealed class CreateBudgetEndpoint : IEndpoint
         app.MapPost("/api/budgets", Handle)
             .WithName("CreateBudget")
             .WithTags("Budgets")
-            .ProducesValidationProblem();
+            .Produces<Guid>(StatusCodes.Status201Created)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
     private static async Task<IResult> Handle(CreateBudgetDto dto, IMediator mediator, CancellationToken cancellationToken)

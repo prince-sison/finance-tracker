@@ -5,6 +5,7 @@ using Finance.Api.Infrastructure.Persistence;
 using Finance.Api.Infrastructure.Seeds;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Finance.Tests;
 
@@ -27,8 +28,11 @@ public abstract class SqliteTestBase : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    protected FinanceDbContext CreateContext() =>
-        new(new DbContextOptionsBuilder<FinanceDbContext>().UseSqlite(_connection).Options);
+    protected FinanceDbContext CreateContext(params IInterceptor[] interceptors) =>
+        new(new DbContextOptionsBuilder<FinanceDbContext>()
+            .UseSqlite(_connection)
+            .AddInterceptors(interceptors)
+            .Options);
 
     protected static Category SeededCategory(string name, TransactionType type) =>
         CategorySeed.Data.Single(c => c.Name == name && c.Type == type);

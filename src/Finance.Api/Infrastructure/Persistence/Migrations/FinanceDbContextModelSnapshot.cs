@@ -22,6 +22,39 @@ namespace Finance.Api.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Finance.Api.Features.Budgets.Entity.Budget", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Month")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId", "Month")
+                        .IsUnique();
+
+                    b.ToTable("Budgets", t =>
+                        {
+                            t.HasCheckConstraint("CK_Budget_Amount_Positive", "\"Amount\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("Finance.Api.Features.Categories.Entity.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -150,6 +183,17 @@ namespace Finance.Api.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("CK_Transaction_Amount_Positive", "\"Amount\" > 0");
                         });
+                });
+
+            modelBuilder.Entity("Finance.Api.Features.Budgets.Entity.Budget", b =>
+                {
+                    b.HasOne("Finance.Api.Features.Categories.Entity.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
                 });
 
             modelBuilder.Entity("Finance.Api.Features.Transactions.Entity.Transaction", b =>

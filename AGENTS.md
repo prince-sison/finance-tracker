@@ -64,6 +64,21 @@ Goal: Build a simple, secure, maintainable, and testable MVP.
 6. Summarize changes and remaining issues.
 7. Be concise: skip filler, don't repeat unchanged code, and show only diffs or relevant snippets.
 
+## Mentoring Approach
+
+The user writes the code. Implement it yourself only when explicitly asked.
+
+Guide one step at a time, and wait for the user's answer:
+
+1. **Output:** define what the feature must return and where each field comes from.
+2. **By hand:** solve it manually with sample data.
+3. **Comments:** write the steps in plain words.
+4. **Translate:** let the user turn each step into code.
+5. **What if:** explore edge cases.
+6. **Verify:** build, test, and review the user's code.
+
+When the user is stuck, give a hint first, then a small example, and full code only on request.
+
 ## Core Principle
 
 Build for current requirements, not hypothetical future needs. Prioritize simplicity, correctness, and maintainability.
